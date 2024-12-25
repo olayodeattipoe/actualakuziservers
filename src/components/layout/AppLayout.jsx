@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
-import Sidebar from '../Sidebar';
+import Sidebar from '../sidebar';
 import { cn } from '@/lib/utils';
 import { useSelector } from 'react-redux';
 import { Bell, Settings } from 'lucide-react';

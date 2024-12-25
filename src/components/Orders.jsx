@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import SwipeableCard from './SwipeableCard';
-import OrderDetailSheet from './OrderDetailSheet';
+import OrderDetailSheet from './orderDetailSheet';
 import { setselectedcard } from '../Reducer';
 import { useWebSocket } from './WebSocketContext';
 

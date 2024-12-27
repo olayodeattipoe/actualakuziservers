@@ -46,20 +46,28 @@ export const WebSocketProvider = ({ children }) => {
 
     useEffect(() => {
         if (isLoggedIn) {
-            const ws = new WebSocket('wss://orders-management-control-centre-l52z5.ondigitalocean.app/ws/socket-server/Server');
+            const accessToken = localStorage.getItem('accessToken');
+            if (!accessToken) {
+                console.error('No access token found');
+                return;
+            }
+
+            const ws = new WebSocket(
+                `wss://orders-management-control-centre-l52z5.ondigitalocean.app/ws/socket-server/Server/?token=${accessToken}`
+            );
 
             ws.onopen = () => {
                 console.log('WebSocket connected');
                 setIsConnected(true);
             };
 
-            ws.onclose = () => {
-                console.log('WebSocket disconnected');
+            ws.onclose = (event) => {
+                console.log('WebSocket disconnected', event.code, event.reason);
                 setIsConnected(false);
-            };
+            }; 
 
             ws.onerror = (error) => {
-                console.error('WebSocket error', error);
+                console.error('WebSocket error:', error);
             };
 
             ws.onmessage = handleMessage;
@@ -72,7 +80,9 @@ export const WebSocketProvider = ({ children }) => {
                 }
             };
         } else {
-            console.log('User not logged in, not establishing WebSocket connection');
+            if (socket) {
+                socket.close();
+            }
             setSocket(null);
             setIsConnected(false);
         }

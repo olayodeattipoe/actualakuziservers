@@ -25,17 +25,19 @@ const Login = () => {
                     username: username,
                     password: password,
                 }),
-                credentials: 'include',
             });
             
             const data = await response.json();
             
-            if (data.message === "Successfully") {
+            if (response.ok && data.message === "Successfully") {
+                localStorage.setItem('accessToken', data.tokens.access);
+                localStorage.setItem('refreshToken', data.tokens.refresh);
+                
                 dispatch(setisLoggedIn(true));
                 dispatch(setUserData(data.user));
                 navigate('/orders');
             } else {
-                setError(data.error || 'Invalid username or password');
+                setError(data.error || 'Authentication failed');
                 dispatch(setisLoggedIn(false));
                 dispatch(setUserData(null));
             }

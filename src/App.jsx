@@ -20,25 +20,31 @@ function App() {
 
     useEffect(() => {
         const checkSession = async () => {
+            const accessToken = localStorage.getItem('accessToken');
+            if (!accessToken) {
+                dispatch(setisLoggedIn(false));
+                dispatch(setUserData(null));
+                setLoading(false);
+                return;
+            }
+
             try {
                 const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/login_user/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                    },
-                    credentials: 'include',
-                    body: JSON.stringify({
-                        username: '',
-                        password: ''
-                    })
+                        'Authorization': `Bearer ${accessToken}`
+                    }
                 });
 
                 const data = await response.json();
                 
-                if (data.message === "Successfully") {
+                if (response.ok && data.message === "Successfully") {
                     dispatch(setisLoggedIn(true));
                     dispatch(setUserData(data.user));
                 } else {
+                    localStorage.removeItem('accessToken');
+                    localStorage.removeItem('refreshToken');
                     dispatch(setisLoggedIn(false));
                     dispatch(setUserData(null));
                 }

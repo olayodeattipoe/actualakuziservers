@@ -21,12 +21,6 @@ function SwipeableCard({ card, index, position, onSelect }) {
   const orderData = card.Data;
   const isActive = selectedcard && selectedcard.uuid === orderData.uuid;
 
-  console.log('Card Check:', {
-    currentUUID: orderData.uuid,
-    selectedUUID: selectedcard?.uuid,
-    isActive
-  });
-
   const handleCardClick = (e) => {
     if (swipeAmount === 0) {
       e.stopPropagation();
@@ -37,32 +31,8 @@ function SwipeableCard({ card, index, position, onSelect }) {
     }
   };
 
-  const handlers = useSwipeable({
-    onSwiping: (eventData) => {
-      if (eventData.dir === 'Right') {
-        setSwipeAmount(Math.max(0, Math.min(eventData.deltaX, 200)));
-      }
-    },
-    onSwipedRight: (eventData) => {
-      if (eventData && eventData.deltaX >= 150) {
-        handleComplete();
-      } else {
-        setSwipeAmount(0);
-      }
-    },
-    onSwiped: () => {
-      if (!isCompleting) {
-        setSwipeAmount(0);
-      }
-    },
-    trackMouse: true,
-    preventDefaultTouchmoveEvent: true,
-    trackTouch: true,
-  });
-
   const handleComplete = () => {
     setIsCompleting(true);
-    
     try {
       if (navigator.vibrate) {
         navigator.vibrate(100);
@@ -88,9 +58,35 @@ function SwipeableCard({ card, index, position, onSelect }) {
     }, 500);
   };
 
+  // Modified swipe handlers
+  const swipeHandlers = useSwipeable({
+    onSwiping: (e) => {
+      if (e.dir === 'Right') {
+        setSwipeAmount(Math.max(0, Math.min(e.deltaX, 200)));
+      }
+    },
+    onSwipedRight: (e) => {
+      if (e.deltaX >= 150) {
+        handleComplete();
+      } else {
+        setSwipeAmount(0);
+      }
+    },
+    onSwiped: () => {
+      if (!isCompleting) {
+        setSwipeAmount(0);
+      }
+    },
+    trackMouse: true,
+    preventDefaultTouchmoveEvent: true,
+    delta: 10,
+    swipeDuration: 500,
+    touchEventOptions: { passive: true },
+  });
+
   return (
     <Card
-      {...handlers}
+      {...swipeHandlers}
       onClick={handleCardClick}
       className={`relative overflow-hidden transition-all duration-200 
                  transform cursor-pointer
@@ -99,7 +95,7 @@ function SwipeableCard({ card, index, position, onSelect }) {
                  hover:bg-gray-700/50`}
       style={{
         transform: `translateX(${swipeAmount}px)`,
-        backgroundColor: '#1f2937', // dark background
+        backgroundColor: '#1f2937',
       }}
     >
       <CardContent className="p-3">

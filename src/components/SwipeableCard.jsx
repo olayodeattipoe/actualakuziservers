@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useSelector, useDispatch } from 'react-redux';
 import { setselectedcard, setcards } from '@/Reducer';
@@ -20,15 +20,15 @@ function SwipeableCard({ card, index, position, onSelect }) {
   const orderData = card.Data;
   const isActive = selectedcard && selectedcard.uuid === orderData.uuid;
 
-  const handleCardClick = (e) => {
+  const handleCardClick = useCallback((e) => {
     e.stopPropagation();
     dispatch(setselectedcard(orderData));
     if (typeof onSelect === 'function') {
       onSelect();
     }
-  };
+  }, [dispatch, orderData, onSelect]);
 
-  const handleComplete = () => {
+  const handleComplete = useCallback(() => {
     setIsCompleting(true);
     try {
       if (navigator.vibrate) {
@@ -45,14 +45,28 @@ function SwipeableCard({ card, index, position, onSelect }) {
       serverID: "SERVER_ID"
     });
 
-    setTimeout(() => {
+    const timeoutId = setTimeout(() => {
       dispatch(setcards({
         type: "Order_Message_refresh",
         Data: cards.filter(c => c.Data.uuid !== orderData.uuid)
       }));
       setIsCompleting(false);
     }, 500);
-  };
+
+    return () => clearTimeout(timeoutId);
+  }, [dispatch, orderData, cards, sendMessage]);
+
+  const handleDragEnd = useCallback((_, info) => {
+    if (!info) return;
+    
+    try {
+      if (info.offset?.x > 150) {
+        handleComplete();
+      }
+    } catch (error) {
+      console.error('Error in drag end handler:', error);
+    }
+  }, [handleComplete]);
 
   return (
     <motion.div
@@ -61,11 +75,7 @@ function SwipeableCard({ card, index, position, onSelect }) {
       drag="x"
       dragConstraints={{ left: 0, right: 200 }}
       dragElastic={0.2}
-      onDragEnd={(_, info) => {
-        if (info.offset.x > 150) {
-          handleComplete();
-        }
-      }}
+      onDragEnd={handleDragEnd}
     >
       <Card
         onClick={handleCardClick}
@@ -97,4 +107,4 @@ function SwipeableCard({ card, index, position, onSelect }) {
   );
 }
 
-export default SwipeableCard;
+export default React.memo(SwipeableCard);

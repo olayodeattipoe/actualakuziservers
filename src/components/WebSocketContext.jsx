@@ -12,6 +12,18 @@ export const WebSocketProvider = ({ children }) => {
     const [isConnected, setIsConnected] = useState(false);
     const dispatch = useDispatch();
 
+    const sendMessage = useCallback((message) => {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            try {
+                socket.send(JSON.stringify(message));
+            } catch (error) {
+                console.error('Error sending message:', error);
+            }
+        } else {
+            console.warn('WebSocket is not connected');
+        }
+    }, [socket]);
+
     const checkSession = async () => {
         const accessToken = localStorage.getItem('accessToken');
         if (!accessToken) {
@@ -123,7 +135,8 @@ export const WebSocketProvider = ({ children }) => {
     const value = {
         socket,
         isConnected,
-        checkSession
+        checkSession,
+        sendMessage
     };
 
     return (

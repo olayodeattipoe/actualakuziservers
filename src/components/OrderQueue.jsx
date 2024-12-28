@@ -16,7 +16,7 @@ function OrderQueue() {
       
       {orders.map((order, index) => (
         <SwipeableCard
-          key={order.id}
+          key={order.Data.uuid}
           card={order}
           index={index}
           position={index + 1}

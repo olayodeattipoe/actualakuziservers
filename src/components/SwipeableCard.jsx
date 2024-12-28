@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, useAnimation } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useSelector, useDispatch } from 'react-redux';
 import { setselectedcard, setcards } from '@/Reducer';
 import { useWebSocket } from './WebSocketContext';
@@ -11,7 +11,6 @@ function SwipeableCard({ card, index, position, onSelect }) {
   const cards = useSelector((state) => state.gl_variables.cards);
   const selectedcard = useSelector((state) => state.gl_variables.selectedcard);
   const [isCompleting, setIsCompleting] = useState(false);
-  const controls = useAnimation();
 
   if (!card?.Data?.containers) {
     console.log('Invalid card structure:', card);
@@ -55,23 +54,18 @@ function SwipeableCard({ card, index, position, onSelect }) {
     }, 500);
   };
 
-  const handleDragEnd = (event, info) => {
-    const threshold = 150;
-    if (info.offset.x > threshold) {
-      handleComplete();
-    } else {
-      controls.start({ x: 0 });
-    }
-  };
-
   return (
     <motion.div
+      initial={{ x: 0 }}
+      whileDrag={{ scale: 1.05 }}
       drag="x"
       dragConstraints={{ left: 0, right: 200 }}
-      dragElastic={0.1}
-      onDragEnd={handleDragEnd}
-      animate={controls}
-      style={{ x: 0 }}
+      dragElastic={0.2}
+      onDragEnd={(_, info) => {
+        if (info.offset.x > 150) {
+          handleComplete();
+        }
+      }}
     >
       <Card
         onClick={handleCardClick}

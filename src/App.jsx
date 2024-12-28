@@ -10,6 +10,7 @@ import Notifications from './components/Notification';
 import Reports from './components/Reports';
 import Settings from './components/Settings';
 import UserManagement from './components/UserManagement';
+import CompletedOrders from './components/CompletedOrders';
 import { useDispatch, useSelector } from 'react-redux';
 import { setisLoggedIn, setUserData } from './Reducer';
 
@@ -123,6 +124,7 @@ function App() {
                     <Route path="/reports" element={<Reports />} />
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/user-management" element={<UserManagement />} />
+                    <Route path="/completed-orders" element={<CompletedOrders />} />
                 </Route>
             </Routes>
         </Router>

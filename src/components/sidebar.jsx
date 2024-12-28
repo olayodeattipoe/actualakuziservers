@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingCart, History, Bell, BarChart, Settings, LayoutDashboard, Menu } from 'lucide-react';
+import { ShoppingCart, History, Bell, BarChart, Settings, LayoutDashboard, Menu, Check } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
@@ -50,6 +50,22 @@ const Sidebar = () => {
                                 flex items-center justify-center text-[10px] font-bold">3</div>
                 </div>
                 <span className="text-sm text-gray-400 group-hover:text-white transition-colors">Orders</span>
+              </Link>
+            </li>
+
+            <li className="w-full">
+              <Link 
+                  to="/completed-orders" 
+                  onClick={() => setIsOpen(false)}
+                  className="group w-full flex items-center space-x-3 p-2 relative
+                            hover:bg-gray-800/50 rounded-lg transition-all"
+              >
+                  <div className="relative">
+                      <Check className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors" />
+                  </div>
+                  <span className="text-sm text-gray-400 group-hover:text-white transition-colors">
+                      Completed Orders
+                  </span>
               </Link>
             </li>
 

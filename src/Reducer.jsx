@@ -8,6 +8,7 @@ const initialState ={
     selectedcard: null,
     socket: null,
     userData: null,
+    completedOrders: [],
 }
 
 // Create the clearUserData action
@@ -36,6 +37,9 @@ const gl_variables = createSlice({
         setUserData: (state, action) => {
             state.userData = action.payload;
         },
+        setCompletedOrders: (state, action) => {
+            state.completedOrders = action.payload;
+        },
     },
     extraReducers: (builder) => {
         builder.addCase(clearUserData, (state) => {
@@ -49,5 +53,5 @@ const gl_variables = createSlice({
     },
 })
 
-export const {setisLoggedIn,setcards,setcard, setsocket, setselectedcard, setUserData} = gl_variables.actions
+export const {setisLoggedIn,setcards,setcard, setsocket, setselectedcard, setUserData, setCompletedOrders} = gl_variables.actions
 export default gl_variables.reducer;

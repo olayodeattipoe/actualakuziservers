@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { setisLoggedIn, setUserData, setcards } from '../Reducer';
+import { setisLoggedIn, setUserData, setcards, setCompletedOrders } from '../Reducer';
 
 const WebSocketContext = createContext();
 
@@ -10,6 +10,7 @@ export const WebSocketProvider = ({ children }) => {
     const isLoggedIn = useSelector((state) => state.gl_variables.isLoggedIn);
     const [socket, setSocket] = useState(null);
     const [isConnected, setIsConnected] = useState(false);
+    const [showReconnect, setShowReconnect] = useState(false);
     const dispatch = useDispatch();
 
     const sendMessage = useCallback((message) => {
@@ -71,10 +72,14 @@ export const WebSocketProvider = ({ children }) => {
                 switch (messageContent.type) {
                     case "Order_Message_refresh":
                         console.log('Processing refresh data:', messageContent.Data);
-                        dispatch(setcards({
-                            type: "Order_Message_refresh",
-                            Data: messageContent.Data
-                        }));
+                        if (messageContent.status === "completed") {
+                            dispatch(setCompletedOrders(messageContent.Data));
+                        } else {
+                            dispatch(setcards({
+                                type: "Order_Message_refresh",
+                                Data: messageContent.Data
+                            }));
+                        }
                         break;
                     case "Order_Message":
                         console.log('Processing new order:', messageContent.Data);
@@ -89,6 +94,10 @@ export const WebSocketProvider = ({ children }) => {
             console.error('Error processing WebSocket message:', error);
         }
     }, [dispatch]);
+
+    const handleReconnect = useCallback(() => {
+        window.location.reload();
+    }, []);
 
     useEffect(() => {
         if (isLoggedIn) {
@@ -113,6 +122,7 @@ export const WebSocketProvider = ({ children }) => {
                 console.log('WebSocket closed with code:', event.code);
                 console.log('Close reason:', event.reason);
                 setIsConnected(false);
+                setShowReconnect(true);
             };
 
             ws.onerror = (error) => {
@@ -136,12 +146,30 @@ export const WebSocketProvider = ({ children }) => {
         socket,
         isConnected,
         checkSession,
-        sendMessage
+        sendMessage,
+        showReconnect,
+        handleReconnect
     };
 
     return (
         <WebSocketContext.Provider value={value}>
             {children}
+            {showReconnect && (
+                <div className="fixed bottom-4 right-4 z-50">
+                    <div className="bg-red-500/90 text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3">
+                        <div className="flex-1">
+                            <p className="font-medium">Connection Lost</p>
+                            <p className="text-sm text-red-100">Click to refresh and resume receiving orders</p>
+                        </div>
+                        <button
+                            onClick={handleReconnect}
+                            className="bg-white text-red-500 px-4 py-2 rounded-md text-sm font-medium hover:bg-red-50 transition-colors"
+                        >
+                            Reconnect
+                        </button>
+                    </div>
+                </div>
+            )}
         </WebSocketContext.Provider>
     );
 };

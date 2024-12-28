@@ -11,6 +11,7 @@ function Orders() {
   const dispatch = useDispatch();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [greeting, setGreeting] = useState('');
+  const { isConnected } = useWebSocket();
 
   useEffect(() => {
     const getGreeting = () => {
@@ -40,6 +41,16 @@ function Orders() {
               You have {cards?.length || 0} orders to prepare
             </p>
           </div>
+        </div>
+        <div className={`flex items-center gap-2 px-2 py-1 rounded ${
+          isConnected ? 'text-green-400' : 'text-gray-400'
+        }`}>
+          <div className={`w-2 h-2 rounded-full ${
+            isConnected ? 'bg-green-400' : 'bg-gray-400'
+          }`} />
+          <span className="text-xs">
+            {isConnected ? 'Connected' : 'Disconnected'}
+          </span>
         </div>
       </div>
       

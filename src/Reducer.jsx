@@ -34,7 +34,7 @@ const gl_variables = createSlice({
         setcard: (state, action)=>{state.card = action.payload},
         setselectedcard:(state,action)=>{state.selectedcard = action.payload},
         setUserData: (state, action) => {
-            return { ...state, userData: action.payload };
+            state.userData = action.payload;
         },
     },
     extraReducers: (builder) => {

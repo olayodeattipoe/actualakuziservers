@@ -29,20 +29,45 @@ function App() {
             }
 
             try {
-                const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/login_user/', {
-                    method: 'POST',
+                const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/verify_session/', {
+                    method: 'GET',
                     headers: {
-                        'Content-Type': 'application/json',
                         'Authorization': `Bearer ${accessToken}`
                     }
                 });
 
-                const data = await response.json();
-                
-                if (response.ok && data.message === "Successfully") {
+                if (response.ok) {
+                    const data = await response.json();
                     dispatch(setisLoggedIn(true));
                     dispatch(setUserData(data.user));
                 } else {
+                    // Token is invalid, try refresh
+                    const refreshToken = localStorage.getItem('refreshToken');
+                    if (refreshToken) {
+                        try {
+                            const refreshResponse = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/api/token/refresh/', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({
+                                    refresh: refreshToken
+                                })
+                            });
+
+                            if (refreshResponse.ok) {
+                                const refreshData = await refreshResponse.json();
+                                localStorage.setItem('accessToken', refreshData.access);
+                                // Retry session check with new token
+                                checkSession();
+                                return;
+                            }
+                        } catch (error) {
+                            console.error('Token refresh failed:', error);
+                        }
+                    }
+                    
+                    // If refresh failed or no refresh token, clear everything
                     localStorage.removeItem('accessToken');
                     localStorage.removeItem('refreshToken');
                     dispatch(setisLoggedIn(false));

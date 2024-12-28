@@ -11,19 +11,27 @@ const UserProfile = () => {
 
     const handleLogout = async () => {
         try {
+            const accessToken = localStorage.getItem('accessToken');
+            const refreshToken = localStorage.getItem('refreshToken');
+            
             const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/logout_user/', {
                 method: 'POST',
-                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
-                }
+                    'Authorization': `Bearer ${accessToken}`
+                },
+                body: JSON.stringify({
+                    refresh_token: refreshToken
+                })
             });
 
             if (response.ok) {
+                localStorage.removeItem('accessToken');
+                localStorage.removeItem('refreshToken');
                 dispatch(clearUserData());
-                navigate('/login');
+                navigate('/authentication');
             } else {
-                console.error('Logout failed');
+                console.error('Logout failed:', await response.json());
             }
         } catch (error) {
             console.error('Error during logout:', error);

@@ -1,8 +1,8 @@
-import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { setcards } from '../Reducer';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { setisLoggedIn, setUserData, setcards } from '../Reducer';
 
-const WebSocketContext = createContext(null);
+const WebSocketContext = createContext();
 
 export const useWebSocket = () => useContext(WebSocketContext);
 
@@ -11,6 +11,40 @@ export const WebSocketProvider = ({ children }) => {
     const [socket, setSocket] = useState(null);
     const [isConnected, setIsConnected] = useState(false);
     const dispatch = useDispatch();
+
+    const checkSession = async () => {
+        const accessToken = localStorage.getItem('accessToken');
+        if (!accessToken) {
+            dispatch(setisLoggedIn(false));
+            dispatch(setUserData(null));
+            return;
+        }
+
+        try {
+            const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/verify_session/', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                dispatch(setisLoggedIn(true));
+                dispatch(setUserData(data.user));
+            } else {
+                // Token refresh logic...
+                localStorage.removeItem('accessToken');
+                localStorage.removeItem('refreshToken');
+                dispatch(setisLoggedIn(false));
+                dispatch(setUserData(null));
+            }
+        } catch (error) {
+            console.error('Session check error:', error);
+            dispatch(setisLoggedIn(false));
+            dispatch(setUserData(null));
+        }
+    };
 
     const handleMessage = useCallback((event) => {
         console.log('Raw WebSocket message received:', event.data);
@@ -48,23 +82,26 @@ export const WebSocketProvider = ({ children }) => {
         if (isLoggedIn) {
             const accessToken = localStorage.getItem('accessToken');
             if (!accessToken) {
-                console.error('No access token found');
+                console.log('No access token found');
                 return;
             }
 
-            const ws = new WebSocket(
-                `wss://orders-management-control-centre-l52z5.ondigitalocean.app/ws/socket-server/Server/?token=${accessToken}`
-            );
+            console.log('Attempting to connect to WebSocket...');
+            const wsUrl = `wss://orders-management-control-centre-l52z5.ondigitalocean.app/ws/socket-server/Server/?token=${accessToken}`;
+            console.log('WebSocket URL:', wsUrl);
+            
+            const ws = new WebSocket(wsUrl);
 
             ws.onopen = () => {
-                console.log('WebSocket connected');
+                console.log('WebSocket connection established');
                 setIsConnected(true);
             };
 
             ws.onclose = (event) => {
-                console.log('WebSocket disconnected', event.code, event.reason);
+                console.log('WebSocket closed with code:', event.code);
+                console.log('Close reason:', event.reason);
                 setIsConnected(false);
-            }; 
+            };
 
             ws.onerror = (error) => {
                 console.error('WebSocket error:', error);
@@ -76,28 +113,21 @@ export const WebSocketProvider = ({ children }) => {
 
             return () => {
                 if (ws) {
+                    console.log('Cleaning up WebSocket connection');
                     ws.close();
                 }
             };
-        } else {
-            if (socket) {
-                socket.close();
-            }
-            setSocket(null);
-            setIsConnected(false);
         }
     }, [isLoggedIn, handleMessage]);
 
+    const value = {
+        socket,
+        isConnected,
+        checkSession
+    };
+
     return (
-        <WebSocketContext.Provider value={{ 
-            socket, 
-            isConnected, 
-            sendMessage: (message) => {
-                if (socket && isConnected) {
-                    socket.send(JSON.stringify(message));
-                }
-            }
-        }}>
+        <WebSocketContext.Provider value={value}>
             {children}
         </WebSocketContext.Provider>
     );

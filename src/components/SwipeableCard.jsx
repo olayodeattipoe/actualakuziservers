@@ -31,7 +31,9 @@ function SwipeableCard({ card, index, position, onSelect }) {
     if (swipeAmount === 0) {
       e.stopPropagation();
       dispatch(setselectedcard(orderData));
-      onSelect?.();
+      if (typeof onSelect === 'function') {
+        onSelect();
+      }
     }
   };
 

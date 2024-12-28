@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import SwipeableCard from './SwipeableCard';
+import OrderDetailSheet from './OrderDetailSheet';
 
 function OrderQueue() {
   const orders = useSelector(state => state.gl_variables.cards);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   
   return (
     <div className="grid gap-4 p-4">
@@ -18,8 +20,11 @@ function OrderQueue() {
           card={order}
           index={index}
           position={index + 1}
+          onSelect={() => setIsSheetOpen(true)}
         />
       ))}
+
+      {isSheetOpen && <OrderDetailSheet close={() => setIsSheetOpen(false)} />}
     </div>
   );
 }

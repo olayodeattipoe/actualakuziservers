@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useSwipeable } from 'react-swipeable';
+import { motion, useAnimation } from 'framer-motion';
 import { useSelector, useDispatch } from 'react-redux';
 import { setselectedcard, setcards } from '@/Reducer';
 import { useWebSocket } from './WebSocketContext';
@@ -10,8 +10,8 @@ function SwipeableCard({ card, index, position, onSelect }) {
   const { sendMessage } = useWebSocket();
   const cards = useSelector((state) => state.gl_variables.cards);
   const selectedcard = useSelector((state) => state.gl_variables.selectedcard);
-  const [swipeAmount, setSwipeAmount] = useState(0);
   const [isCompleting, setIsCompleting] = useState(false);
+  const controls = useAnimation();
 
   if (!card?.Data?.containers) {
     console.log('Invalid card structure:', card);
@@ -22,12 +22,10 @@ function SwipeableCard({ card, index, position, onSelect }) {
   const isActive = selectedcard && selectedcard.uuid === orderData.uuid;
 
   const handleCardClick = (e) => {
-    if (swipeAmount === 0) {
-      e.stopPropagation();
-      dispatch(setselectedcard(orderData));
-      if (typeof onSelect === 'function') {
-        onSelect();
-      }
+    e.stopPropagation();
+    dispatch(setselectedcard(orderData));
+    if (typeof onSelect === 'function') {
+      onSelect();
     }
   };
 
@@ -54,65 +52,54 @@ function SwipeableCard({ card, index, position, onSelect }) {
         Data: cards.filter(c => c.Data.uuid !== orderData.uuid)
       }));
       setIsCompleting(false);
-      setSwipeAmount(0);
     }, 500);
   };
 
-  // Modified swipe handlers
-  const swipeHandlers = useSwipeable({
-    onSwiping: (e) => {
-      if (e.dir === 'Right') {
-        setSwipeAmount(Math.max(0, Math.min(e.deltaX, 200)));
-      }
-    },
-    onSwipedRight: (e) => {
-      if (e.deltaX >= 150) {
-        handleComplete();
-      } else {
-        setSwipeAmount(0);
-      }
-    },
-    onSwiped: () => {
-      if (!isCompleting) {
-        setSwipeAmount(0);
-      }
-    },
-    trackMouse: true,
-    preventDefaultTouchmoveEvent: true,
-    delta: 10,
-    swipeDuration: 500,
-    touchEventOptions: { passive: true },
-  });
+  const handleDragEnd = (event, info) => {
+    const threshold = 150;
+    if (info.offset.x > threshold) {
+      handleComplete();
+    } else {
+      controls.start({ x: 0 });
+    }
+  };
 
   return (
-    <Card
-      {...swipeHandlers}
-      onClick={handleCardClick}
-      className={`relative overflow-hidden transition-all duration-200 
-                 transform cursor-pointer
-                 ${isCompleting ? 'opacity-50' : 'opacity-100'}
-                 ${isActive ? 'ring-2 ring-yellow-500 shadow-lg shadow-yellow-500/20' : ''}
-                 hover:bg-gray-700/50`}
-      style={{
-        transform: `translateX(${swipeAmount}px)`,
-        backgroundColor: '#1f2937',
-      }}
+    <motion.div
+      drag="x"
+      dragConstraints={{ left: 0, right: 200 }}
+      dragElastic={0.1}
+      onDragEnd={handleDragEnd}
+      animate={controls}
+      style={{ x: 0 }}
     >
-      <CardContent className="p-3">
-        <div className="flex justify-between items-center">
-          <div className="flex items-center space-x-2">
-            <span className={`text-sm font-medium ${isActive ? 'text-yellow-400' : 'text-gray-300'}`}>
-              #{position}
-            </span>
-            <span className="text-sm font-medium text-white">{orderData.name}</span>
+      <Card
+        onClick={handleCardClick}
+        className={`relative overflow-hidden transition-all duration-200 
+                   transform cursor-pointer
+                   ${isCompleting ? 'opacity-50' : 'opacity-100'}
+                   ${isActive ? 'ring-2 ring-yellow-500 shadow-lg shadow-yellow-500/20' : ''}
+                   hover:bg-gray-700/50`}
+        style={{
+          backgroundColor: '#1f2937',
+        }}
+      >
+        <CardContent className="p-3">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-2">
+              <span className={`text-sm font-medium ${isActive ? 'text-yellow-400' : 'text-gray-300'}`}>
+                #{position}
+              </span>
+              <span className="text-sm font-medium text-white">{orderData.name}</span>
+            </div>
+            <span className="text-xs text-gray-400">{orderData.order_type}</span>
           </div>
-          <span className="text-xs text-gray-400">{orderData.order_type}</span>
-        </div>
-        <div className="mt-1">
-          <span className="text-xs text-gray-400">ID: {orderData.user_id}</span>
-        </div>
-      </CardContent>
-    </Card>
+          <div className="mt-1">
+            <span className="text-xs text-gray-400">ID: {orderData.user_id}</span>
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }
 

@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { useSwipeable } from 'react-swipeable';
 import { useSelector, useDispatch } from 'react-redux';
 import { setselectedcard, setcards } from '@/Reducer';
 import { useWebSocket } from './WebSocketContext';
@@ -10,6 +10,7 @@ function SwipeableCard({ card, index, position, onSelect }) {
   const { sendMessage } = useWebSocket();
   const cards = useSelector((state) => state.gl_variables.cards);
   const selectedcard = useSelector((state) => state.gl_variables.selectedcard);
+  const [swipeAmount, setSwipeAmount] = useState(0);
   const [isCompleting, setIsCompleting] = useState(false);
 
   if (!card?.Data?.containers) {
@@ -20,16 +21,46 @@ function SwipeableCard({ card, index, position, onSelect }) {
   const orderData = card.Data;
   const isActive = selectedcard && selectedcard.uuid === orderData.uuid;
 
-  const handleCardClick = useCallback((e) => {
-    e.stopPropagation();
-    dispatch(setselectedcard(orderData));
-    if (typeof onSelect === 'function') {
-      onSelect();
-    }
-  }, [dispatch, orderData, onSelect]);
+  console.log('Card Check:', {
+    currentUUID: orderData.uuid,
+    selectedUUID: selectedcard?.uuid,
+    isActive
+  });
 
-  const handleComplete = useCallback(() => {
+  const handleCardClick = (e) => {
+    if (swipeAmount === 0) {
+      e.stopPropagation();
+      dispatch(setselectedcard(orderData));
+      onSelect?.();
+    }
+  };
+
+  const handlers = useSwipeable({
+    onSwiping: (eventData) => {
+      if (eventData.dir === 'Right') {
+        setSwipeAmount(Math.max(0, Math.min(eventData.deltaX, 200)));
+      }
+    },
+    onSwipedRight: (eventData) => {
+      if (eventData.deltaX >= 150) {
+        handleComplete();
+      } else {
+        setSwipeAmount(0);
+      }
+    },
+    onSwiped: () => {
+      if (!isCompleting) {
+        setSwipeAmount(0);
+      }
+    },
+    trackMouse: true,
+    preventDefaultTouchmoveEvent: true,
+    trackTouch: true,
+  });
+
+  const handleComplete = () => {
     setIsCompleting(true);
+    
     try {
       if (navigator.vibrate) {
         navigator.vibrate(100);
@@ -45,66 +76,46 @@ function SwipeableCard({ card, index, position, onSelect }) {
       serverID: "SERVER_ID"
     });
 
-    const timeoutId = setTimeout(() => {
+    setTimeout(() => {
       dispatch(setcards({
         type: "Order_Message_refresh",
         Data: cards.filter(c => c.Data.uuid !== orderData.uuid)
       }));
       setIsCompleting(false);
+      setSwipeAmount(0);
     }, 500);
-
-    return () => clearTimeout(timeoutId);
-  }, [dispatch, orderData, cards, sendMessage]);
-
-  const handleDragEnd = useCallback((_, info) => {
-    if (!info) return;
-    
-    try {
-      if (info.offset?.x > 150) {
-        handleComplete();
-      }
-    } catch (error) {
-      console.error('Error in drag end handler:', error);
-    }
-  }, [handleComplete]);
+  };
 
   return (
-    <motion.div
-      initial={{ x: 0 }}
-      whileDrag={{ scale: 1.05 }}
-      drag="x"
-      dragConstraints={{ left: 0, right: 200 }}
-      dragElastic={0.2}
-      onDragEnd={handleDragEnd}
+    <Card
+      {...handlers}
+      onClick={handleCardClick}
+      className={`relative overflow-hidden transition-all duration-200 
+                 transform cursor-pointer
+                 ${isCompleting ? 'opacity-50' : 'opacity-100'}
+                 ${isActive ? 'ring-2 ring-yellow-500 shadow-lg shadow-yellow-500/20' : ''}
+                 hover:bg-gray-700/50`}
+      style={{
+        transform: `translateX(${swipeAmount}px)`,
+        backgroundColor: '#1f2937', // dark background
+      }}
     >
-      <Card
-        onClick={handleCardClick}
-        className={`relative overflow-hidden transition-all duration-200 
-                   transform cursor-pointer
-                   ${isCompleting ? 'opacity-50' : 'opacity-100'}
-                   ${isActive ? 'ring-2 ring-yellow-500 shadow-lg shadow-yellow-500/20' : ''}
-                   hover:bg-gray-700/50`}
-        style={{
-          backgroundColor: '#1f2937',
-        }}
-      >
-        <CardContent className="p-3">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center space-x-2">
-              <span className={`text-sm font-medium ${isActive ? 'text-yellow-400' : 'text-gray-300'}`}>
-                #{position}
-              </span>
-              <span className="text-sm font-medium text-white">{orderData.name}</span>
-            </div>
-            <span className="text-xs text-gray-400">{orderData.order_type}</span>
+      <CardContent className="p-3">
+        <div className="flex justify-between items-center">
+          <div className="flex items-center space-x-2">
+            <span className={`text-sm font-medium ${isActive ? 'text-yellow-400' : 'text-gray-300'}`}>
+              #{position}
+            </span>
+            <span className="text-sm font-medium text-white">{orderData.name}</span>
           </div>
-          <div className="mt-1">
-            <span className="text-xs text-gray-400">ID: {orderData.user_id}</span>
-          </div>
-        </CardContent>
-      </Card>
-    </motion.div>
+          <span className="text-xs text-gray-400">{orderData.order_type}</span>
+        </div>
+        <div className="mt-1">
+          <span className="text-xs text-gray-400">ID: {orderData.user_id}</span>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
-export default React.memo(SwipeableCard);
+export default SwipeableCard;

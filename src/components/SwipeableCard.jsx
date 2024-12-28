@@ -44,7 +44,7 @@ function SwipeableCard({ card, index, position, onSelect }) {
       }
     },
     onSwipedRight: (eventData) => {
-      if (eventData.deltaX >= 150) {
+      if (eventData && eventData.deltaX >= 150) {
         handleComplete();
       } else {
         setSwipeAmount(0);

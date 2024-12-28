@@ -16,7 +16,7 @@ const Login = () => {
         setError('');
         
         try {
-            const response = await fetch('http://192.168.0.101:8002/servers/login_user/', {
+            const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/login_user/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -61,7 +61,7 @@ const Login = () => {
     useEffect(() => {
         const checkSession = async () => {
             try {
-                const response = await fetch('http://192.168.0.101:8002/servers/login_user/', {
+                    const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/login_user/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

@@ -15,6 +15,11 @@ function Orders() {
   const { isConnected } = useWebSocket();
   const [isLoading, setIsLoading] = useState(true);
 
+  const handleCloseDetails = () => {
+    setIsSheetOpen(false);
+    dispatch(setselectedcard(null));
+  };
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false);

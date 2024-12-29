@@ -14,6 +14,7 @@ const initialState ={
 // Create the clearUserData action
 export const clearUserData = createAction('gl_variables/clearUserData');
 
+
 const gl_variables = createSlice({
     name:'gl_variables',
 
@@ -23,10 +24,9 @@ const gl_variables = createSlice({
         setisLoggedIn: (state, action)=>{state.isLoggedIn = action.payload},
         setcards: (state, action) => {
             if (action.payload.type === "Order_Message_refresh") {
-                // Handle refresh message
+                // Only set active (non-completed) orders
                 state.cards = action.payload.Data;
             } else if (action.payload.type === "Order_Message") {
-                // Handle new order message - wrap the data in the same structure
                 state.cards.push({
                     Data: action.payload.Data
                 });
@@ -38,7 +38,10 @@ const gl_variables = createSlice({
             state.userData = action.payload;
         },
         setCompletedOrders: (state, action) => {
-            state.completedOrders = action.payload;
+            // Ensure we're setting the completed orders in the correct format
+            state.completedOrders = Array.isArray(action.payload) 
+                ? action.payload 
+                : [action.payload];
         },
     },
     extraReducers: (builder) => {

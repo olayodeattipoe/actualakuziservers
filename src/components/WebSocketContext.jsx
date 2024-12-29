@@ -60,27 +60,28 @@ export const WebSocketProvider = ({ children }) => {
     };
 
     const handleMessage = useCallback((event) => {
-        console.log('Raw WebSocket message received:', event.data);
-        
         try {
             const parsedData = JSON.parse(event.data);
-            console.log('Parsed WebSocket message:', parsedData);
-            
             const messageContent = parsedData.message;
             
             if (messageContent && messageContent.type) {
                 switch (messageContent.type) {
+                    case "Get_Completed_Orders":
+                        console.log('Received completed orders:', messageContent.Data);
+                        const formattedCompletedOrders = Array.isArray(messageContent.Data) 
+                            ? messageContent.Data 
+                            : [messageContent.Data];
+                        dispatch(setCompletedOrders(formattedCompletedOrders));
+                        break;
+
                     case "Order_Message_refresh":
                         console.log('Processing refresh data:', messageContent.Data);
-                        if (messageContent.status === "completed") {
-                            dispatch(setCompletedOrders(messageContent.Data));
-                        } else {
-                            dispatch(setcards({
-                                type: "Order_Message_refresh",
-                                Data: messageContent.Data
-                            }));
-                        }
+                        dispatch(setcards({
+                            type: "Order_Message_refresh",
+                            Data: messageContent.Data
+                        }));
                         break;
+                        
                     case "Order_Message":
                         console.log('Processing new order:', messageContent.Data);
                         dispatch(setcards({

@@ -5,7 +5,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Check, Clock, Loader2 } from 'lucide-react';
 import { useWebSocket } from './WebSocketContext';
 import { setselectedcard } from '../Reducer';
-import OrderDetailSheet from './OrderDetailSheet';
+import OrderDetailSheet from './orderDetailSheet';
 
 const LoadingCard = () => (
   <Card className="bg-gray-800/30 animate-pulse">

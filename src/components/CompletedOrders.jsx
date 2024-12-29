@@ -1,12 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDistanceToNow } from 'date-fns';
-import { Check, Clock, AlertCircle } from 'lucide-react';
+import { Check, Clock, Loader2 } from 'lucide-react';
 import { useWebSocket } from './WebSocketContext';
-import { useDispatch } from 'react-redux';
 import { setselectedcard } from '../Reducer';
 import OrderDetailSheet from './OrderDetailSheet';
+
+const LoadingCard = () => (
+  <Card className="bg-gray-800/30 animate-pulse">
+    <CardContent className="p-2">
+      <div className="flex flex-col gap-2">
+        <div className="h-4 bg-gray-700/50 rounded w-1/2"></div>
+        <div className="h-3 bg-gray-700/50 rounded w-3/4"></div>
+        <div className="h-3 bg-gray-700/50 rounded w-1/4"></div>
+      </div>
+    </CardContent>
+  </Card>
+);
 
 const CompletedOrders = () => {
     const { sendMessage } = useWebSocket();
@@ -39,9 +50,17 @@ const CompletedOrders = () => {
 
     if (loading) {
         return (
-            <div className="flex flex-col items-center justify-center p-8 space-y-4">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-400" />
-                <p className="text-sm text-gray-400">Loading completed orders...</p>
+            <div className="container mx-auto px-2 sm:px-4 py-3 sm:py-4 max-w-5xl">
+                <div className="mb-4 bg-gray-800/50 rounded-lg p-3 animate-pulse">
+                    <div className="h-6 bg-gray-700/50 rounded w-1/3"></div>
+                    <div className="h-4 bg-gray-700/50 rounded w-1/4 mt-2"></div>
+                </div>
+                
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                    {[...Array(8)].map((_, i) => (
+                        <LoadingCard key={i} />
+                    ))}
+                </div>
             </div>
         );
     }

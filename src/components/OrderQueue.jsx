@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import SwipeableCard from './SwipeableCard';
-import OrderDetailSheet from './OrderDetailSheet';
+import OrderDetailSheet from './orderDetailSheet';
 
 function OrderQueue() {
   const orders = useSelector(state => state.gl_variables.cards);

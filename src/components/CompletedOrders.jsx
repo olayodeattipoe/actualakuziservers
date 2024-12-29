@@ -4,31 +4,38 @@ import { Card, CardContent } from "@/components/ui/card";
 import { formatDistanceToNow } from 'date-fns';
 import { Check, Clock, AlertCircle } from 'lucide-react';
 import { useWebSocket } from './WebSocketContext';
+import { useDispatch } from 'react-redux';
+import { setselectedcard } from '../Reducer';
+import OrderDetailSheet from './OrderDetailSheet';
 
 const CompletedOrders = () => {
     const { sendMessage } = useWebSocket();
     const [loading, setLoading] = useState(true);
     const completedOrders = useSelector((state) => state.gl_variables.completedOrders);
+    const [isSheetOpen, setIsSheetOpen] = useState(false);
+    const dispatch = useDispatch();
 
     useEffect(() => {
-        // Request completed orders through WebSocket
         sendMessage({
             type: "Get_Completed_Orders",
             Data: {}
         });
         setLoading(false);
 
-        // Set up interval to refresh completed orders every 5 minutes
         const interval = setInterval(() => {
             sendMessage({
                 type: "Get_Completed_Orders",
                 Data: {}
             });
-        }, 300000); // 5 minutes
+        }, 300000);
 
-        // Cleanup interval on component unmount
         return () => clearInterval(interval);
     }, [sendMessage]);
+
+    const handleCardClick = (order) => {
+        dispatch(setselectedcard(order.Data));
+        setIsSheetOpen(true);
+    };
 
     if (loading) {
         return (
@@ -41,7 +48,7 @@ const CompletedOrders = () => {
 
     return (
         <div className="container mx-auto px-2 sm:px-4 py-3 sm:py-4 max-w-5xl">
-            <div className="mb-4 bg-gray-800/50 rounded-lg p-4">
+            <div className="mb-4 bg-gray-800/50 rounded-lg p-3">
                 <h2 className="text-lg font-semibold text-white flex items-center gap-2">
                     <Check className="w-5 h-5 text-green-400" />
                     Completed Orders
@@ -56,34 +63,31 @@ const CompletedOrders = () => {
                     <p className="text-gray-400">No completed orders found</p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                     {completedOrders.map((order) => (
                         <Card
                             key={order.Data.uuid}
-                            className="bg-gray-800/50 hover:bg-gray-800/70 transition-colors"
+                            className="bg-gray-800/50 hover:bg-gray-800/70 transition-colors cursor-pointer"
+                            onClick={() => handleCardClick(order)}
                         >
-                            <CardContent className="p-4">
-                                <div className="flex justify-between items-start">
-                                    <div>
-                                        <h3 className="text-lg font-medium text-white">
-                                            Order #{order.Data.user_id}
+                            <CardContent className="p-2">
+                                <div className="flex flex-col gap-1">
+                                    <div className="flex justify-between items-start">
+                                        <h3 className="text-sm font-medium text-white truncate">
+                                            #{order.Data.user_id}
                                         </h3>
-                                        <p className="text-sm text-gray-400">
+                                        <span className="text-xs text-gray-400">
                                             {order.Data.order_type}
-                                        </p>
+                                        </span>
                                     </div>
-                                    <div className="flex items-center text-sm text-gray-400">
-                                        <Clock className="w-4 h-4 mr-1" />
+                                    
+                                    <div className="flex items-center text-xs text-gray-400">
+                                        <Clock className="w-3 h-3 mr-1" />
                                         {formatDistanceToNow(new Date(order.Data.timestamp), { addSuffix: true })}
                                     </div>
-                                </div>
-                                
-                                <div className="mt-3 pt-3 border-t border-gray-700">
-                                    <div className="text-sm text-gray-300">
+                                    
+                                    <div className="text-xs text-gray-300 mt-1">
                                         Items: {Object.values(order.Data.containers || {}).flat().length}
-                                    </div>
-                                    <div className="text-sm text-green-400 mt-1">
-                                        Payment: {order.Data.payment_method}
                                     </div>
                                 </div>
                             </CardContent>
@@ -91,6 +95,8 @@ const CompletedOrders = () => {
                     ))}
                 </div>
             )}
+
+            {isSheetOpen && <OrderDetailSheet close={() => setIsSheetOpen(false)} isCompleted={true} />}
         </div>
     );
 };

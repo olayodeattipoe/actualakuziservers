@@ -5,7 +5,6 @@ import Login from './components/Login';
 import Orders from './components/Orders';
 import Dashboard from './components/Dashboard';
 import UserProfile from './components/UserProfile';
-import OrderHistory from './components/OrderHistory';
 import Notifications from './components/Notification';
 import Reports from './components/Reports';
 import Settings from './components/Settings';

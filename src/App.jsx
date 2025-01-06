@@ -119,7 +119,6 @@ function App() {
                     <Route path="/orders" element={<Orders />} />
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/profile" element={<UserProfile />} />
-                    <Route path="/order-history" element={<OrderHistory />} />
                     <Route path="/notifications" element={<Notifications />} />
                     <Route path="/reports" element={<Reports />} />
                     <Route path="/settings" element={<Settings />} />

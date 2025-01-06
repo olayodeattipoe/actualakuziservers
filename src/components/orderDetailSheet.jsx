@@ -74,14 +74,14 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                 
                 <div className={`fixed right-0 top-0 
                     ${selectedcard ? 'translate-x-0' : 'translate-x-full'}
-                    h-screen w-full max-w-[400px]
+                    h-[100dvh] w-full max-w-[400px]
                     bg-gray-900/95 border-l border-gray-800/50 
                     backdrop-blur-sm z-[50] 
-                    transition-all duration-300 ease-in-out
-                    overflow-hidden`}>
+                    flex flex-col
+                    transition-all duration-300 ease-in-out`}>
                     
-                    {/* Header with close button */}
-                    <div className="sticky top-0 z-10 bg-gray-900/95 backdrop-blur-sm border-b border-gray-800/50 p-4">
+                    {/* Header - Fixed */}
+                    <div className="flex-none bg-gray-900/95 backdrop-blur-sm border-b border-gray-800/50 p-4">
                         <div className="flex justify-between items-center"> 
                             <div>
                                 <h2 className="text-lg font-bold text-white">{name}</h2>
@@ -98,7 +98,8 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                         </div>
                     </div>
 
-                    <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-800 scrollbar-track-transparent">
+                    {/* Main Content - Scrollable */}
+                    <div className="flex-1 overflow-y-auto">
                         <div className="divide-y divide-gray-800/50">
                             {/* Order Info Section */}
                             <div className="p-4 bg-gray-800/10">
@@ -194,8 +195,8 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                                 ))}
                             </div>
 
-                            {/* Total Section */}
-                            <div className="sticky bottom-0 bg-gray-900/95 backdrop-blur-sm p-4">
+                            {/* Footer - Fixed */}
+                            <div className="flex-none bg-gray-900/95 backdrop-blur-sm p-4 border-t border-gray-800/50">
                                 <div className="flex justify-between text-sm text-gray-400">
                                     <span>Total Amount</span>
                                     <span>GH₵{totalAmount.toFixed(2)}</span>

@@ -93,12 +93,16 @@ const CompletedOrders = () => {
                                 <div className="flex flex-col gap-1">
                                     <div className="flex justify-between items-start">
                                         <h3 className="text-sm font-medium text-white truncate">
-                                            #{order.Data.user_id}
+                                            {order.Data.name || 'Anonymous'}
                                         </h3>
                                         <span className="text-xs text-gray-400">
                                             {order.Data.order_type}
                                         </span>
                                     </div>
+                                    
+                                    <p className="text-xs text-gray-400">
+                                        ID: #{order.Data.user_id}
+                                    </p>
                                     
                                     <div className="flex items-center text-xs text-gray-400">
                                         <Clock className="w-3 h-3 mr-1" />

@@ -8,7 +8,23 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
     
     if (!selectedcard) return null;
     
-    const { user_id, location, order_type, payment_method: Payment, containers } = selectedcard;
+    console.log('Selected card data:', selectedcard); // Debug log
+    
+    // Handle both data structures
+    const orderData = selectedcard.Data || selectedcard;
+    
+    const { 
+        name, 
+        user_id, 
+        location, 
+        order_type, 
+        payment_method: Payment, 
+        containers, 
+        orderMessage 
+    } = orderData;
+
+    // Format location display
+    const displayLocation = location || 'No location provided';
 
     const handleBackdropClick = (e) => {
         // Only close if clicking the backdrop, not the content
@@ -80,8 +96,9 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                     
                     {/* Header with close button */}
                     <div className="sticky top-0 z-10 bg-gray-900/95 backdrop-blur-sm border-b border-gray-800/50 p-4">
-                        <div className="flex justify-between items-center">
+                        <div className="flex justify-between items-center"> 
                             <div>
+                                <h2 className="text-lg font-bold text-white">{name}</h2>
                                 <h2 className="text-lg font-bold text-white">Order #{user_id}</h2>
                                 <p className="text-xs text-gray-400 mt-1">{order_type}</p>
                             </div>
@@ -104,7 +121,7 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                                         <div className="flex items-center space-x-2">
                                             <MapPin className="w-4 h-4 text-gray-400" />
                                             <span className="text-sm text-gray-300">
-                                                {location ? `${location.lat}, ${location.long}` : 'On-site'}
+                                                {displayLocation}
                                             </span>
                                         </div>
                                         <div className="flex items-center space-x-2">
@@ -120,6 +137,19 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                                     </div>
                                 </div>
                             </div>
+
+                            {orderMessage && (
+                                <div className="p-4 bg-gray-800/10">
+                                    <div className="bg-gray-800/50 rounded-lg p-4 backdrop-blur-sm">
+                                        <div className="flex items-start space-x-2">
+                                            <span className="text-yellow-500">📝</span>
+                                            <p className="text-sm text-gray-300 leading-relaxed">
+                                                {orderMessage}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Items Section */}
                             <div className="p-4 space-y-4">

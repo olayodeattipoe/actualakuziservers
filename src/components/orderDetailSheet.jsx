@@ -8,23 +8,9 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
     
     if (!selectedcard) return null;
     
-    console.log('Selected card data:', selectedcard); // Debug log
-    
-    // Handle both data structures
-    const orderData = selectedcard.Data || selectedcard;
-    
-    const { 
-        name, 
-        user_id, 
-        location, 
-        order_type, 
-        payment_method: Payment, 
-        containers, 
-        orderMessage 
-    } = orderData;
+    const { name , user_id, location, order_type, payment_method: Payment, containers, orderMessage } = selectedcard;
 
-    // Format location display
-    const displayLocation = location || 'No location provided';
+    console.log(selectedcard)
 
     const handleBackdropClick = (e) => {
         // Only close if clicking the backdrop, not the content
@@ -121,7 +107,7 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                                         <div className="flex items-center space-x-2">
                                             <MapPin className="w-4 h-4 text-gray-400" />
                                             <span className="text-sm text-gray-300">
-                                                {displayLocation}
+                                                {location}
                                             </span>
                                         </div>
                                         <div className="flex items-center space-x-2">

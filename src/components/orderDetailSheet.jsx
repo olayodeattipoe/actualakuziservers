@@ -170,7 +170,7 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                                                                 Qty: {item.quantity}
                                                             </p>
                                                         </div>
-                                                        <p className="text-sm text-gray-400">GH₵{item.current_price}</p>
+                                                        <p className="text-sm text-gray-400">GH₵{item.main_dish_price}</p>
                                                     </div>
                                                     
                                                     {item.customizations && (

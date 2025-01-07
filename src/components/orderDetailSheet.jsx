@@ -22,30 +22,40 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
     const calculateTotalAmount = () => {
         if (!containers) return 0;
         
-        let total = 0;
+        let grandTotal = 0;
         try {
             // Iterate through each container
-            Object.values(containers).forEach(container => {
-                if (!Array.isArray(container)) return;
-                
-                // Calculate total for each item in container
-                container.forEach(item => {
-                    // Base item calculation (base_price * quantity)
-                    const basePrice = parseFloat(item?.base_price || 0);
-                    const quantity = parseInt(item?.quantity || 0);
-                    total += (basePrice * quantity);
+            Object.entries(containers).forEach(([containerId, items]) => {
+                items.forEach(item => {
+                    // Skip if item is unavailable
+                    if (!item.is_available) return;
 
-                    // Add customization costs if they exist
+                    let customizationTotal = 0;
+
+                    // Calculate customizations total
                     if (item.customizations) {
-                        Object.values(item.customizations).forEach(category => {
-                            Object.values(category).forEach(custom => {
-                                if (custom.price && custom.quantity) {
-                                    const customPrice = parseFloat(custom.price);
-                                    const customQuantity = parseInt(custom.quantity);
-                                    total += (customPrice * customQuantity);
+                        Object.entries(item.customizations).forEach(([optionId, optionChoices]) => {
+                            Object.entries(optionChoices).forEach(([choiceName, choice]) => {
+                                if (choice.is_available) {
+                                    if (item.food_type === 'PK' && choice.pricing_type === 'INC') {
+                                        customizationTotal += choice.price;
+                                    } else if (choice.quantity > 0) {
+                                        customizationTotal += choice.price;
+                                    }
                                 }
                             });
                         });
+                    }
+
+                    // Calculate price based on food type and pricing type
+                    if (item.food_type === 'SA') {
+                        grandTotal += (item.base_price * item.quantity);
+                    } else if (item.food_type === 'MD' || item.food_type === 'PK') {
+                        if (item.pricing_type === 'INC') {
+                            grandTotal += item.main_dish_price + customizationTotal;
+                        } else {
+                            grandTotal += (item.base_price * (item.quantity || 1)) + customizationTotal;
+                        }
                     }
                 });
             });
@@ -53,7 +63,7 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
             console.error('Error calculating total:', error);
             return 0;
         }
-        return total;
+        return grandTotal;
     };
 
     const totalAmount = calculateTotalAmount();
@@ -160,7 +170,7 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                                                                 Qty: {item.quantity}
                                                             </p>
                                                         </div>
-                                                        <p className="text-sm text-gray-400">GH₵{item.base_price}</p>
+                                                        <p className="text-sm text-gray-400">GH₵{item.current_price}</p>
                                                     </div>
                                                     
                                                     {item.customizations && (

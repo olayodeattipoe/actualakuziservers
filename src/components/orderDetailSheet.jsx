@@ -95,7 +95,7 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                         <div className="flex justify-between items-center"> 
                             <div>
                                 <h2 className="text-lg font-bold text-white">{name}</h2>
-                                <h2 className="text-lg font-bold text-white">Order #{user_id}</h2>
+                                <h2 className="text-lg font-bold text-white">Order #{user_id.slice(0, 8)}</h2>
                                 <p className="text-xs text-gray-400 mt-1">{order_type}</p>
                             </div>
                             <button 

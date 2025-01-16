@@ -101,7 +101,7 @@ const CompletedOrders = () => {
                                     </div>
                                     
                                     <p className="text-xs text-gray-400">
-                                        ID: #{order.Data.user_id}
+                                        ID: #{order.Data.user_id.slice(0, 6)}
                                     </p>
                                     
                                     <div className="flex items-center text-xs text-gray-400">

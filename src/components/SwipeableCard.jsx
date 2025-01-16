@@ -106,7 +106,7 @@ function SwipeableCard({ card, index, position, onSelect }) {
           <span className="text-xs text-gray-400">{orderData.order_type}</span>
         </div>
         <div className="mt-1">
-          <span className="text-xs text-gray-400">ID: {orderData.user_id}</span>
+          <span className="text-xs text-gray-400">ID: {orderData.user_id.slice(0, 6)}</span>
         </div>
       </CardContent>
     </Card>

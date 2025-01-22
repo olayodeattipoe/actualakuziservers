@@ -8,7 +8,14 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
     
     if (!selectedcard) return null;
     
-    const { name, user_id, location, order_type, payment_method: Payment, containers, orderMessage } = selectedcard;
+    const { name, user_id, location, order_type, payment_method: Payment, containers: rawContainers, orderMessage } = selectedcard;
+
+    // Normalize containers to always be an array
+    const containers = rawContainers
+        ? (Array.isArray(rawContainers) 
+            ? rawContainers 
+            : Object.values(rawContainers))
+        : [];
 
     const calculateTotalAmount = () => {
         if (!containers || !Array.isArray(containers)) return 0;

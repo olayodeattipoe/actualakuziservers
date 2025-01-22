@@ -77,18 +77,39 @@ export const WebSocketProvider = ({ children }) => {
 
                     case "Order_Message_refresh":
                         console.log('Processing refresh data:', messageContent.Data);
+                        if (!messageContent.Data) {
+                            console.error('Refresh data is null or undefined');
+                            break;
+                        }
+                        const normalizedRefreshData = messageContent.Data.map(order => ({
+                            ...order,
+                            containers: order.containers 
+                                ? (Array.isArray(order.containers) 
+                                    ? order.containers 
+                                    : Object.values(order.containers || {}))
+                                : []
+                        }));
                         dispatch(setcards({
                             type: "Order_Message_refresh",
-                            Data: messageContent.Data
+                            Data: normalizedRefreshData
                         }));
                         break;
                         
                     case "Order_Message":
                         console.log('Processing new order:', messageContent.Data);
+                        const containers = messageContent.Data?.containers;
+                        const normalizedData = {
+                            ...messageContent.Data,
+                            containers: containers
+                                ? (Array.isArray(containers) 
+                                    ? containers 
+                                    : Object.values(containers || {}))
+                                : []
+                        };
                         setTimeout(() => {
                             dispatch(setcards({
                                 type: "Order_Message",
-                                Data: messageContent.Data
+                                Data: normalizedData
                             }));
                         }, 100);
                         break;

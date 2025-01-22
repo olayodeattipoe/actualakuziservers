@@ -34,7 +34,8 @@ export const WebSocketProvider = ({ children }) => {
         }
 
         try {
-            const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/verify_session/', {
+            //const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/verify_session/', {
+            const response = await fetch('http://10.132.199.96:8002/servers/verify_session/', {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${accessToken}`
@@ -84,10 +85,12 @@ export const WebSocketProvider = ({ children }) => {
                         
                     case "Order_Message":
                         console.log('Processing new order:', messageContent.Data);
-                        dispatch(setcards({
-                            type: "Order_Message",
-                            Data: messageContent.Data
-                        }));
+                        setTimeout(() => {
+                            dispatch(setcards({
+                                type: "Order_Message",
+                                Data: messageContent.Data
+                            }));
+                        }, 100);
                         break;
                 }
             }
@@ -110,6 +113,7 @@ export const WebSocketProvider = ({ children }) => {
 
             console.log('Attempting to connect to WebSocket...');
             const wsUrl = `wss://orders-management-control-centre-l52z5.ondigitalocean.app/ws/socket-server/Server/?token=${accessToken}`;
+            //const wsUrl = `ws://10.132.199.96:8002/ws/socket-server/Server/?token=${accessToken}`;
             console.log('WebSocket URL:', wsUrl);
             
             const ws = new WebSocket(wsUrl);

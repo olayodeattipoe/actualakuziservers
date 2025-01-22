@@ -5,11 +5,11 @@ import { defineConfig } from "vite"
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: '192.168.0.101',
+    host: '10.132.199.96',
     port: 5174,
     hmr: {
       protocol: 'ws',
-      host: '192.168.0.101',
+      host: '10.132.199.96',
       port: 5174,
       clientPort: 5174,
       timeout: 1000,

@@ -17,7 +17,8 @@ const Login = () => {
         
         try {
             const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/login_user/', {
-                method: 'POST',
+            //const response = await fetch('http://10.132.199.96:8002/servers/login_user/', {
+            method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -62,6 +63,7 @@ const Login = () => {
         const checkSession = async () => {
             try {
                     const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/login_user/', {
+                    //const response = await fetch('http://10.132.199.96:8002/servers/login_user/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

@@ -150,9 +150,14 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                                                     {Object.entries(choices).map(([name, choice]) => (
                                                         choice.is_available && choice.quantity > 0 && (
                                                             <div key={name} className="flex justify-between text-sm">
-                                                                <span className="text-gray-500">{name}</span>
+                                                                <span className="text-gray-500">
+                                                                    {name}
+                                                                    {choice.quantity > 1 && (
+                                                                        <span className="text-sm text-gray-400 ml-1">×{choice.quantity}</span>
+                                                                    )}
+                                                                </span>
                                                                 <span className="text-gray-400">
-                                                                    GHS {choice.price}
+                                                                    GHS {(choice.price * choice.quantity).toFixed(2)}
                                                                 </span>
                                                             </div>
                                                         )

@@ -139,7 +139,7 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                                                     )}
                                                 </div>
                                                 <span className="text-yellow-400">
-                                                    GHS {item.base_price}
+                                                    GHS {item.main_dish_price}
                                                 </span>
                                             </div>
                                             

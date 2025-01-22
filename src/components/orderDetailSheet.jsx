@@ -157,7 +157,7 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                                                                     )}
                                                                 </span>
                                                                 <span className="text-gray-400">
-                                                                    GHS {(choice.price * choice.quantity).toFixed(2)}
+                                                                    GHS {(choice.price).toFixed(2)}
                                                                 </span>
                                                             </div>
                                                         )

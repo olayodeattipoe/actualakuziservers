@@ -29,7 +29,7 @@ function App() {
             }
 
             try {
-                const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/verify_session/', {
+                const response = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/verify_session/', {
                 //const response = await fetch('http://10.132.199.96:8002/servers/verify_session/', {
                     method: 'GET',
                     headers: {
@@ -46,7 +46,7 @@ function App() {
                     const refreshToken = localStorage.getItem('refreshToken');
                     if (refreshToken) {
                         try {
-                            const refreshResponse = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/api/token/refresh/', {
+                            const refreshResponse = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/token/refresh/', {
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',

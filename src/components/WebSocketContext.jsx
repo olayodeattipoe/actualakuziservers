@@ -34,8 +34,8 @@ export const WebSocketProvider = ({ children }) => {
         }
 
         try {
-            //const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/verify_session/', {
-            const response = await fetch('http://10.132.199.96:8002/servers/verify_session/', {
+            const response = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/verify_session/', {
+            //const response = await fetch('http://10.132.199.96:8002/servers/verify_session/', {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${accessToken}`

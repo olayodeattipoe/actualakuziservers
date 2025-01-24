@@ -89,7 +89,7 @@ const OrderDetailSheet = ({ close, isCompleted = false }) => {
                 </div>
 
                 {/* Main Content - Scrollable */}
-                <div className="overflow-y-auto" style={{ height: 'calc(100vh - 140px)' }}>
+                <div className="overflow-y-auto h-[88vh]">
                     <div className="divide-y divide-gray-800/50">
                         {/* Order Info Section */}
                         <div className="p-4 bg-gray-800/10">

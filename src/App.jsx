@@ -46,7 +46,7 @@ function App() {
                     const refreshToken = localStorage.getItem('refreshToken');
                     if (refreshToken) {
                         try {
-                            const refreshResponse = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/token/refresh/', {
+                            const refreshResponse = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/token/refresh/', {
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',

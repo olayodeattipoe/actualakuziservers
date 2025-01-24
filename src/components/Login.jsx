@@ -16,7 +16,7 @@ const Login = () => {
         setError('');
         
         try {
-            const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/login_user/', {
+            const response = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/login_user/', {
             //const response = await fetch('http://10.132.199.96:8002/servers/login_user/', {
             method: 'POST',
                 headers: {
@@ -64,7 +64,7 @@ const Login = () => {
             try {
                 belsordersmanagementcentre-ruodd.ondigitalocean.app
                     
-                const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/login_user/', {
+                const response = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/login_user/', {
                     //const response = await fetch('http://10.132.199.96:8002/servers/login_user/', {
                     method: 'POST',
                     headers: {

@@ -34,7 +34,7 @@ export const WebSocketProvider = ({ children }) => {
         }
 
         try {
-            const response = await fetch('https://orders-management-control-centre-l52z5.ondigitalocean.app/servers/verify_session/', {
+            const response = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/verify_session/', {
             //const response = await fetch('http://10.132.199.96:8002/servers/verify_session/', {
                 method: 'GET',
                 headers: {
@@ -133,7 +133,7 @@ export const WebSocketProvider = ({ children }) => {
             }
 
             console.log('Attempting to connect to WebSocket...');
-            const wsUrl = `wss://orders-management-control-centre-l52z5.ondigitalocean.app/ws/socket-server/Server/?token=${accessToken}`;
+            const wsUrl = `wss://belsordersmanagementcentre-ruodd.ondigitalocean.app/ws/socket-server/Server/?token=${accessToken}`;
             //const wsUrl = `ws://10.132.199.96:8002/ws/socket-server/Server/?token=${accessToken}`;
             console.log('WebSocket URL:', wsUrl);
             

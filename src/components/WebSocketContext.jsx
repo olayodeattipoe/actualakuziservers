@@ -34,8 +34,8 @@ export const WebSocketProvider = ({ children }) => {
         }
 
         try {
-            const response = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/verify_session/', {
-            //const response = await fetch('http://10.132.199.96:8002/servers/verify_session/', {
+            //const response = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/verify_session/', {
+            const response = await fetch('https://orders.calabash.online/servers/verify_session/', {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${accessToken}`
@@ -133,8 +133,8 @@ export const WebSocketProvider = ({ children }) => {
             }
 
             console.log('Attempting to connect to WebSocket...');
-            const wsUrl = `wss://belsordersmanagementcentre-ruodd.ondigitalocean.app/ws/socket-server/Server/?token=${accessToken}`;
-            //const wsUrl = `ws://10.132.199.96:8002/ws/socket-server/Server/?token=${accessToken}`;
+            const wsUrl = `wss://orders.calabash.online/ws/socket-server/Server/?token=${accessToken}`;
+            //const wsUrl = `ws://164.90.185.5:8002/ws/socket-server/Server/?token=${accessToken}`;
             console.log('WebSocket URL:', wsUrl);
             
             const ws = new WebSocket(wsUrl);

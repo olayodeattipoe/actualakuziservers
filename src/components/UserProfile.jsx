@@ -14,8 +14,8 @@ const UserProfile = () => {
             const accessToken = localStorage.getItem('accessToken');
             const refreshToken = localStorage.getItem('refreshToken');
             
-            const response = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/logout_user/', {
-            //const response = await fetch('http://10.132.199.96:8002/servers/logout_user/', {
+            //const response = await fetch('https://belsordersmanagementcentre-ruodd.ondigitalocean.app/servers/logout_user/', {
+            const response = await fetch('https://orders.calabash.online/servers/logout_user/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

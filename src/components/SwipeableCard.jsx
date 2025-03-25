@@ -41,6 +41,13 @@ function SwipeableCard({ card, index, position, onSelect }) {
       console.log('Haptic feedback not available');
     }
 
+    // First update the Redux store to remove the card
+    dispatch(setcards({
+      type: "Order_Message_refresh",
+      Data: cards.filter(c => c.Data.uuid !== orderData.uuid)
+    }));
+
+    // Then send the websocket message
     sendMessage({ 
       type: "Completed_Order", 
       Data: orderData,
@@ -48,14 +55,11 @@ function SwipeableCard({ card, index, position, onSelect }) {
       serverID: "SERVER_ID"
     });
 
+    // Reset local state after a short delay
     setTimeout(() => {
-      dispatch(setcards({
-        type: "Order_Message_refresh",
-        Data: cards.filter(c => c.Data.uuid !== orderData.uuid)
-      }));
       setIsCompleting(false);
       setSwipeAmount(0);
-    }, 500);
+    }, 300);
   };
 
   const handlers = useSwipeable({

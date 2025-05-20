@@ -16,8 +16,8 @@ const Login = () => {
         setError('');
         
         try {
-            //const response = await fetch('http://localhost:8002/servers/login_user/', {
-            const response = await fetch('https://orders.calabash.online/servers/login_user/', {
+            const response = await fetch('https://calabashordersxyz.loca.lt/servers/login_user/', {
+            //const response = await fetch('https://orders.calabash.online/servers/login_user/', {
             method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -62,8 +62,8 @@ const Login = () => {
     useEffect(() => {
         const checkSession = async () => {
             try {   
-                //const response = await fetch('http://localhost:8002/servers/login_user/', {
-                const response = await fetch('https://orders.calabash.online/servers/login_user/', {
+                const response = await fetch('https://calabashordersxyz.loca.lt/servers/login_user/', {
+                //const response = await fetch('https://orders.calabash.online/servers/login_user/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

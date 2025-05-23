@@ -34,7 +34,7 @@ export const WebSocketProvider = ({ children }) => {
         }
 
         try {
-            const response = await fetch('https://calabashordersxyz.loca.lt/servers/verify_session/', {
+            const response = await fetch('https://orders.calabash.online/servers/verify_session/', {
             //const response = await fetch('https://orders.calabash.online/servers/verify_session/', {
                 method: 'GET',
                 headers: {
@@ -133,8 +133,8 @@ export const WebSocketProvider = ({ children }) => {
             }
 
             console.log('Attempting to connect to WebSocket...');
+            const wsUrl = `wss://orders.calabash.online/ws/socket-server/Server/?token=${accessToken}`;
             //const wsUrl = `wss://orders.calabash.online/ws/socket-server/Server/?token=${accessToken}`;
-            const wsUrl = `wss://calabashordersxyz.loca.lt/ws/socket-server/Server/?token=${accessToken}`;
             console.log('WebSocket URL:', wsUrl);
             
             const ws = new WebSocket(wsUrl);

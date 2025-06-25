@@ -29,7 +29,7 @@ function App() {
             }
 
             try {
-                const response = await fetch('https://orders.calabash.online/servers/verify_session/', {
+                const response = await fetch('https://akuzi-orders.calabash.online/servers/verify_session/', {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${accessToken}`
@@ -45,7 +45,7 @@ function App() {
                     const refreshToken = localStorage.getItem('refreshToken');
                     if (refreshToken) {
                         try {
-                            const refreshResponse = await fetch('https://orders.calabash.online/servers/token/refresh/', {
+                            const refreshResponse = await fetch('https://akuzi-orders.calabash.online/servers/token/refresh/', {
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',

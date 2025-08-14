@@ -16,7 +16,7 @@ const Login = () => {
         setError('');
         
         try {
-            const response = await fetch('https://akuzi-orders.calabash.online/servers/login_user/', {
+            const response = await fetch('https://aakuzi-orders.calabash.online/servers/login_user/', {
             //const response = await fetch('https://orders.calabash.online/servers/login_user/', {
             method: 'POST',
                 headers: {
@@ -62,7 +62,7 @@ const Login = () => {
     useEffect(() => {
         const checkSession = async () => {
             try {   
-                const response = await fetch('https://akuzi-orders.calabash.online/servers/login_user/', {
+                const response = await fetch('https://aakuzi-orders.calabash.online/servers/login_user/', {
                 //const response = await fetch('https://orders.calabash.online/servers/login_user/', {
                     method: 'POST',
                     headers: {

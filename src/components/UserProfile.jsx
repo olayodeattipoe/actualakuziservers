@@ -14,7 +14,7 @@ const UserProfile = () => {
             const accessToken = localStorage.getItem('accessToken');
             const refreshToken = localStorage.getItem('refreshToken');
             
-            const response = await fetch('https://akuzi-orders.calabash.online/servers/logout_user/', {
+            const response = await fetch('https://aakuzi-orders.calabash.online/servers/logout_user/', {
             //const response = await fetch('https://orders.calabash.online/servers/logout_user/', {
                 method: 'POST',
                 headers: {
